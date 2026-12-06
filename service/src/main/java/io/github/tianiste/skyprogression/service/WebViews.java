@@ -12,7 +12,8 @@ import static io.github.tianiste.skyprogression.core.ProfileParser.*;
 /**
  * The website's player pages: one JSON answer per page (overview, gear, upgrades, methods, start, hotm), computed with the
  * same core classes and defaults the mod uses (best owned gear, the method's usual zone and default efficiency, no Type
- * Stats). Every view also carries the profile list, API settings, data age and the worn armor for the 3D model.
+ * Stats). Every view also carries the profile list, API settings, data age and the armor for the 3D model (worn, and the
+ * armor the stats use).
  */
 final class WebViews {
     private WebViews() {}
@@ -58,7 +59,7 @@ final class WebViews {
         out.put("costModes", Arrays.stream(CostMode.values()).map(m -> Map.of("id", m.name(), "label", m.label, "meaning", m.meaning)).toList());
         out.put("godPotion", q.god());
         out.put("efficiency", q.method().defaultEfficiency());
-        out.put("model", model(member.member(), skin));
+        out.put("model", model(member, q.method(), !q.view().equals("gear") || q.bestGear(), skin));
         switch (q.view()) {
             case "overview" -> overview(out, q, d, engine, p, prices, mayor);
             case "gear" -> gear(out, q, d, mayor);
@@ -338,37 +339,98 @@ final class WebViews {
         return Map.of("label", label, "levels", levels, "off", off);
     }
 
-    // 3D model: the worn armor (item ID, Minecraft material, dye colour, player-head texture) and the skin.
+    // 3D model: the worn armor and the armor the stats use (item ID, Minecraft material, dye colour, player-head texture), and the skin.
     private static final Map<Integer, String> MATERIALS = Map.of(298, "leather", 302, "chainmail", 306, "iron", 310, "diamond", 314, "golden");
     private static final String[] ARMOR_SLOTS = {"boots", "leggings", "chestplate", "helmet"};
-    private static Map<String, Object> model(JsonObject member, Skin skin) {
+    /** Item categories of the slots in ARMOR_SLOTS order. */
+    private static final List<String> ARMOR_CATEGORIES = List.of("BOOTS", "LEGGINGS", "CHESTPLATE", "HELMET");
+    /**
+     * armor: what is worn, boots first. usedArmor (only when the page's stats use the best owned gear and the inventory is
+     * readable): the armor of that loadout in the same shape, and usedArmorWorn: true when it is the worn armor, so the page
+     * can say the stats use what the model wears.
+     */
+    static Map<String, Object> model(PlayerData.Member member, MiningMethod method, boolean bestGear, Skin skin) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("skin", skin);
         List<Map<String, Object>> armor = new ArrayList<>();
-        String data = string(at(member, "inventory", "inv_armor", "data"), "");
+        String data = string(at(member.member(), "inventory", "inv_armor", "data"), "");
         if (!data.isBlank()) try {
             JsonElement items = new InventoryReader().read(data).get("i");
             // inv_armor lists boots first and the helmet last.
             if (items != null && items.isJsonArray()) for (int n = 0; n < items.getAsJsonArray().size() && n < 4; n++) {
-                JsonElement item = items.getAsJsonArray().get(n);
-                String id = string(at(item, "tag", "ExtraAttributes", "id"), "");
-                if (id.isEmpty()) continue;
-                Map<String, Object> piece = new LinkedHashMap<>();
-                piece.put("slot", ARMOR_SLOTS[n]);
-                piece.put("id", id);
-                piece.put("name", string(at(item, "tag", "display", "Name"), "").replaceAll("§.", ""));
-                int vanilla = (int)number(at(item, "id"), 0);
-                String material = vanilla == 397 ? "skull" : null;
-                for (var e : MATERIALS.entrySet()) if (vanilla >= e.getKey() && vanilla < e.getKey() + 4) material = e.getValue();
-                piece.put("material", material);
-                JsonElement color = at(item, "tag", "display", "color");
-                piece.put("color", color.isJsonPrimitive() ? String.format(Locale.ROOT, "#%06x", color.getAsInt() & 0xFFFFFF) : null);
-                piece.put("texture", skullTexture(item));
-                armor.add(piece);
+                Map<String, Object> piece = armorPiece(items.getAsJsonArray().get(n), ARMOR_SLOTS[n]);
+                if (piece != null) armor.add(piece);
             }
         } catch (IOException | RuntimeException ignored) { /* No model armor; the page shows the skin alone. */ }
         out.put("armor", armor);
+        if (bestGear && member.owned().inventoryKnown) {
+            List<Map<String, Object>> used = usedArmor(member, method);
+            if (used != null) {
+                out.put("usedArmor", used);
+                out.put("usedArmorWorn", used.equals(armor));
+            }
+        }
         return out;
+    }
+    /** The best owned armor for the method (Loadout.bestFor, as the stats choose it), boots first; null when a piece cannot be read again. */
+    private static List<Map<String, Object>> usedArmor(PlayerData.Member member, MiningMethod method) {
+        Loadout best = Loadout.bestFor(member.owned(), method, Loadout.bestTool(member.owned(), method));
+        Map<String, JsonElement> decoded = new HashMap<>();
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (int n = 0; n < ARMOR_SLOTS.length; n++) {
+            String category = ARMOR_CATEGORIES.get(n);
+            Item item = best.armor.stream().filter(i -> i.category.equals(category)).findFirst().orElse(null);
+            if (item == null) continue;
+            JsonElement nbt = stored(member.member(), item.location, decoded);
+            Map<String, Object> piece = nbt == null ? null : armorPiece(nbt, ARMOR_SLOTS[n]);
+            if (piece == null) return null;
+            out.add(piece);
+        }
+        return out;
+    }
+    /** The item NBT at a piece's location ("<container> #<index>", as Loadout.read labels it); null when it cannot be read. */
+    private static JsonElement stored(JsonObject member, String location, Map<String, JsonElement> decoded) {
+        int hash = location.lastIndexOf(" #");
+        if (hash < 0) return null;
+        String label = location.substring(0, hash);
+        int index;
+        try { index = Integer.parseInt(location.substring(hash + 2)); } catch (NumberFormatException e) { return null; }
+        JsonElement items = decoded.computeIfAbsent(label, l -> {
+            JsonElement container = container(member, l);
+            String data = string(at(container, "data"), "");
+            if (data.isBlank()) return JsonNull.INSTANCE;
+            try { return new InventoryReader().read(data).get("i"); } catch (IOException | RuntimeException e) { return JsonNull.INSTANCE; }
+        });
+        return items != null && items.isJsonArray() && index >= 0 && index < items.getAsJsonArray().size() ? items.getAsJsonArray().get(index) : null;
+    }
+    /** The container Loadout.read gave this label: an inventory field, a bag, "backpack <n>" or a Loadouts set slot. */
+    private static JsonElement container(JsonObject member, String label) {
+        JsonElement inventory = at(member, "inventory");
+        if (label.startsWith("loadout ")) {
+            JsonElement[] found = {JsonNull.INSTANCE};
+            loadoutPieces(member, (l, piece) -> { if (l.equals(label)) found[0] = piece; });
+            return found[0];
+        }
+        if (label.startsWith("backpack ")) return at(inventory, "backpack_contents", label.substring(9));
+        JsonElement field = at(inventory, label);
+        return field.isJsonObject() ? field : at(inventory, "bag_contents", label);
+    }
+    /** One armor piece for the model, or null when the item has no SkyBlock ID. */
+    private static Map<String, Object> armorPiece(JsonElement item, String slot) {
+        String id = string(at(item, "tag", "ExtraAttributes", "id"), "");
+        if (id.isEmpty()) return null;
+        Map<String, Object> piece = new LinkedHashMap<>();
+        piece.put("slot", slot);
+        piece.put("id", id);
+        piece.put("name", string(at(item, "tag", "display", "Name"), "").replaceAll("§.", ""));
+        int vanilla = (int)number(at(item, "id"), 0);
+        String material = vanilla == 397 ? "skull" : null;
+        for (var e : MATERIALS.entrySet()) if (vanilla >= e.getKey() && vanilla < e.getKey() + 4) material = e.getValue();
+        piece.put("material", material);
+        JsonElement color = at(item, "tag", "display", "color");
+        piece.put("color", color.isJsonPrimitive() ? String.format(Locale.ROOT, "#%06x", color.getAsInt() & 0xFFFFFF) : null);
+        piece.put("texture", skullTexture(item));
+        return piece;
     }
     /** Texture hash of a player head (textures.minecraft.net/texture/<hash>), or null. */
     private static String skullTexture(JsonElement item) {
