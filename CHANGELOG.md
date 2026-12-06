@@ -20,6 +20,8 @@
   longer show it as an unknown and the best owned loadout can swap it for a mining pet.
 - Stat cards no longer list "Booster Cookie +0" on stats it does not give, and an unknown tiered set bonus says why it is
   not counted.
+- Website: the player pages' 3D model data also carries the armor the stats use (the best owned set), so the model can
+  show it next to what is worn now.
 
 ## 0.6.2 - 2026-10-29
 
