@@ -13,7 +13,6 @@
 - Rates use one form everywhere: "Flawless Amber/h", "Coal/h", "Coal/30 min".
 - A plan step that changes an item an earlier step bought or forged (a gem slot on a forged Divan's Drill) says
   "Needs step N". The plan and All upgrades tooltips say how each measures gain: after the earlier steps, or each on its own.
-
 - Polarvoid Books count again on drills whose Mining Speed line shows two brackets (`[+500] [+50]`); before, the first
   bracket was compared with the Polarvoid bonus and the books' +50 Mining Speed was dropped with a raw error message. An
   unidentified bracket is listed as unknown and not counted.
