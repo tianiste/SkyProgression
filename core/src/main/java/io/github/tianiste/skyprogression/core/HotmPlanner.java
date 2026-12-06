@@ -170,8 +170,7 @@ public final class HotmPlanner {
         return n == null ? node : n.name();
     }
     private static String unit(MiningMethod m) {
-        MethodRates.Block b = MethodRates.block(m);
-        return b == null ? "Flawless / hour" : b.unit() + " / hour";
+        return MethodComparison.itemName(m) + "/h"; // "Flawless Amber/h", "Coal/h": the form MethodRates.unit uses
     }
     private static boolean better(Tree a, Tree b) {
         Double x = a.rate(), y = b.rate();
