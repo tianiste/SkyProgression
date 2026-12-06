@@ -149,7 +149,9 @@ Rules:
   120 base + 45 Fortune IV + 20 Auspicious + 50 Perfect Jade = 235. Speed decomposes as
   1600 + 210 Efficiency X + 75 + 100 = 1985. So the bracketed `[+N]` is outside the total. It equals
   the Polarvoid Book bonus (+10 Mining Speed per book up to 5, +5 Mining Fortune once), and is
-  counted separately only when the bracket matches that rule. Drill engine and upgrade-module
+  counted separately only when a bracket matches that rule. A line can carry more than one bracket (live lore, Dec 2026:
+  `Mining Speed: +3,120 [+500] [+50] (+60) (+100)`): the one matching Polarvoid counts, any other is listed as an unknown
+  source and not counted, since what it is has not been identified. Drill engine and upgrade-module
   paragraphs (e.g. Ruby-Polished Drill Engine +250/+30, Sunny Side omelette +50) are also outside
   the total and count separately. Lore paragraphs with a condition ("while ...") are situational.
   Percentage buffs are summed and applied once to the flat total: total = flat x (1 + sum%/100).

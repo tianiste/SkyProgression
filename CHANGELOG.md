@@ -8,6 +8,14 @@
 - Guide checklists know the rarity of the foraging attributes, so a maxed one such as Helix Sharpening shows as owned at
   level 10 instead of partly done.
 
+- Polarvoid Books count again on drills whose Mining Speed line shows two brackets (`[+500] [+50]`); before, the first
+  bracket was compared with the Polarvoid bonus and the books' +50 Mining Speed was dropped with a raw error message. An
+  unidentified bracket is listed as unknown and not counted.
+- The Ankylosaurus pet (a combat pet with no mining stats) counts as zero instead of "not catalogued", so stat totals no
+  longer show it as an unknown and the best owned loadout can swap it for a mining pet.
+- Stat cards no longer list "Booster Cookie +0" on stats it does not give, and an unknown tiered set bonus says why it is
+  not counted.
+
 ## 0.6.2 - 2026-10-29
 
 - Divan's Drill now appears in the upgrades: it is offered as a Forge upgrade of your Titanium Drill DR-X655 (Divan's Alloy
