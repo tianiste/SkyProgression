@@ -131,13 +131,16 @@ public final class MethodRates {
         if (b == null) return 1;
         return b.abilityCycle() ? ability != null && ability.speedBoost() ? ability.cooldown() / 3600 : 1 : b.windowHours();
     }
-    /** Unit of value(): "Flawless / hour" for gems, else the product per window, for example "Coal / 30 min". */
+    /**
+     * Unit of value(), one form everywhere: "<Tier> <Gem>/h" for gems ("Flawless Amber/h"), else the product per window, for
+     * example "Coal/h", "Coal/30 min" or "Mithril/ability cycle (120s)".
+     */
     public static String unit(MiningMethod m, Ability ability) {
         Block b = block(m);
-        if (b == null) return "Flawless / hour";
-        if (b.abilityCycle() && ability != null && ability.speedBoost()) return b.unit() + " / ability cycle (" + fmt(ability.cooldown()) + "s)";
+        if (b == null) return MethodComparison.itemName(m) + "/h";
+        if (b.abilityCycle() && ability != null && ability.speedBoost()) return b.unit() + "/ability cycle (" + fmt(ability.cooldown()) + "s)";
         double h = windowHours(m, ability);
-        return b.unit() + (h == 1 ? " / hour" : " / " + fmt(h * 60) + " min");
+        return b.unit() + (h == 1 ? "/h" : "/" + fmt(h * 60) + " min");
     }
     /** Price ids of the methods' rated products. */
     public static Set<String> priceIds() {
@@ -453,7 +456,7 @@ public final class MethodRates {
         }
         if (m != MiningMethod.COAL && (m.gems() || m == MiningMethod.TUNGSTEN || m == MiningMethod.UMBER || m == MiningMethod.SHAFTING || m == MiningMethod.GOLD))
             out.add(new Drop("Hard Stone", "Hard Stone", Double.NaN, Map.of("HARD_STONE", 1.0), false,
-                    "Amount unknown: how much Hard Stone this route mines is not documented, so none is counted."));
+                    "No source documents how much Hard Stone this route mines."));
         return out;
     }
 

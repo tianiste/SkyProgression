@@ -77,4 +77,23 @@ class ProfileFixtureTest {
             assertFalse(decoded.contains("\"timestamp\""), "timestamp in fixture inventory");
         }
     }
+    /** A gem slot on the Divan's Drill a plan step forged says which step it needs (else +2% after a 70M step looks misranked). */
+    @Test void planStepOnAForgedDrillNamesTheForgeStep() throws IOException {
+        var p = profile();
+        Map<String, Price> prices = new HashMap<>() {
+            @Override public Price get(Object k) { Price x = new Price(k.toString().contains("ALLOY") ? 2e7 : 2e6, "Bazaar"); x.sell = 1e6; return x; }
+            @Override public boolean containsKey(Object k) { return true; }
+        };
+        Map<Stat, Double> stats = new EnumMap<>(Stat.class);
+        stats.put(Stat.MINING_SPEED, 4000.0); stats.put(Stat.GEMSTONE_FORTUNE, 400.0); stats.put(Stat.PRISTINE, 10.0);
+        var plan = new ProgressionEngine(Catalog.load()).plan(p, MiningMethod.MF_GEMS, stats, prices, null, 30);
+        int forge = -1, needing = 0;
+        for (int i = 0; i < plan.size(); i++) {
+            var s = plan.get(i);
+            if (s.upgrade().item().name.contains("(forged from your")) { forge = i + 1; assertNull(s.needsStep()); }
+            else if (s.needsStep() != null) { assertEquals(forge, s.needsStep(), s.upgrade().item().name); needing++; }
+        }
+        assertTrue(forge > 0, "no forge step");
+        assertTrue(needing > 0, "no step after the forge names it");
+    }
 }

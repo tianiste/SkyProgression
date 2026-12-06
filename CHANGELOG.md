@@ -7,6 +7,12 @@
   gains. Withdrawing from a sack menu does not count either.
 - Guide checklists know the rarity of the foraging attributes, so a maxed one such as Helix Sharpening shows as owned at
   level 10 instead of partly done.
+- Price lines show the quote time as a clock time ("at 19:24 UTC") instead of a raw timestamp.
+- A Hard Stone line with an unknown amount says so once instead of three times.
+- Item names never carry doubled or leading spaces ("was Menacing Bone Necklace").
+- Rates use one form everywhere: "Flawless Amber/h", "Coal/h", "Coal/30 min".
+- A plan step that changes an item an earlier step bought or forged (a gem slot on a forged Divan's Drill) says
+  "Needs step N". The plan and All upgrades tooltips say how each measures gain: after the earlier steps, or each on its own.
 
 - Polarvoid Books count again on drills whose Mining Speed line shows two brackets (`[+500] [+50]`); before, the first
   bracket was compared with the Polarvoid bonus and the books' +50 Mining Speed was dropped with a raw error message. An

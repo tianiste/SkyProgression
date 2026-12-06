@@ -434,6 +434,10 @@ Quick Claw), the earlier step is banned and the plan is recomputed, so the later
 Will-o'-wisp, a cheap reforge before an expensive one), so the plan does not open with the big purchase; the lookahead's
 "A then B" check uses the same rule. Added
 levels (Efficiency, Prismatic, Polarvoid, HOTM, essence, attributes) build on each other and are not conflicts.
+A step that changes an item an earlier step bought or forged (a gem slot on a Divan's Drill forged in step 3) says
+"Needs step 3" (`Step.needsStep`), so a cheap step after a dear one does not read as a ranking error. Plan gains are
+measured after the earlier steps; All upgrades measures each on its own, so one item can show a slightly different %
+in each. All upgrades is ranked by cost per 1%; the website gets gain % per 100m coins (`gainPer100m`) to show why.
 
 Bundles and lookahead (2026-10-28):
 - Bundle candidates: each set with a mining set bonus as a full four-piece purchase (owned pieces free; Glossy Mineralworks
@@ -1084,7 +1088,8 @@ through its own ratio, by construction. The Grotto's other gems match the guide'
   coins / hour; methods without a usable price sort after every priced one and show "coins unknown", never 0, with their
   item rate. A method whose rate cannot be computed (for example Mining Speed 0) sorts last with the reason.
 - Prices: Coflnet `GET /api/item/price/{tag}/current?minAgeSeconds=120` (<https://sky.coflnet.com/api/index.html>), refreshed about
-  every 15 minutes by the backend (hosted API: Bazaar items from Hypixel's Bazaar, see Data sources); each card names the quote's source and `updatedAt`. Two labelled figures:
+  every 15 minutes by the backend (hosted API: Bazaar items from Hypixel's Bazaar, see Data sources); each card names the quote's source and time
+  (`updatedAt` read as "at 19:24 UTC" on the same day, else "on 5 Dec, 19:24 UTC"). Two labelled figures:
   - instant-sell (default) = Coflnet `sell`, selling into the highest buy order now;
   - sell offer = Coflnet `buy`, the lowest current sell offer, which a new sell order matches only when someone buys.
   Both are gross: the Bazaar sales tax is not applied (its current rate and account reductions are not verified here).

@@ -193,7 +193,9 @@ public final class GearUpgrades {
      */
     private static final String FORGED=" (forged from your ";
     /** Whether the proposal forges the tool into the next one (forgeUpgrades). */
-    public static boolean forged(Proposal p){return p.label().contains(FORGED);}
+    public static boolean forged(Proposal p){return forged(p.label());}
+    /** Whether an upgrade label is a forge into the next tool. */
+    public static boolean forged(String label){return label.contains(FORGED);}
     private static void forgeUpgrades(Item gear,MiningMethod method,Profile profile,List<Proposal> out) {
         Item base=tools().get(gear.id);
         if(base==null||!TIERS.contains(base.tier)||!TIERS.contains(gear.tier))return;

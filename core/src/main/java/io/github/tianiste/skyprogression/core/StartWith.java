@@ -36,7 +36,10 @@ public final class StartWith {
         public List<String> notes = new ArrayList<>();
     }
     /** One piece: slot label, key (instance, item ID or "pet"), item ID (pet type for pets), name, readable storage, pet item or similar, and whether it is worn. */
-    public record Piece(String slot, String key, String id, String name, String location, String detail, boolean worn) {}
+    public record Piece(String slot, String key, String id, String name, String location, String detail, boolean worn) {
+        /** Names are shown after "was " and in lists: one space between words, none at the ends. */
+        public Piece { name = name == null ? "" : GearReader.clean(name); }
+    }
     /** Totals of every supported stat for one loadout; complete is false when a counted source of a method stat is unknown. */
     public static final class Scenario {
         public Map<Stat, Double> stats = new EnumMap<>(Stat.class);

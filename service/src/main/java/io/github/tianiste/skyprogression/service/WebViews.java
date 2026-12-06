@@ -176,6 +176,9 @@ final class WebViews {
         }
         out.put("ranked", list);
         out.put("plan", plan.stream().map(s -> step(s, costs)).toList());
+        // How the two lists measure gain, for their captions: the same item can show a slightly different % in each.
+        out.put("planGainBasis", "Each step's gain is measured after the earlier steps.");
+        out.put("rankedGainBasis", "Each gain is on its own, against your current setup; ranked by gain per coin.");
         out.put("other", other);
         // The item each Other entry is about (the mod's icons), by entry id.
         Map<String, String> icons = new LinkedHashMap<>();
@@ -199,6 +202,7 @@ final class WebViews {
         var entry = compare.entry(m);
         detail.put("tool", entry != null && !entry.tool.isEmpty() ? entry.tool : toolName(r));
         detail.put("ability", r.ability);
+        detail.put("perHourUnit", MethodComparison.itemName(m) + "/h"); // label for perHour: "Flawless Amber/h", "Coal/h"
         if (MethodRates.supported(m)) try {
             var gem = MethodRates.gem(m);
             var block = MethodRates.block(m);
@@ -491,6 +495,8 @@ final class WebViews {
         m.put("delta", delta);
         m.put("cooldownFactor", u.cooldownFactor());
         m.put("cost", u.cost()); m.put("gain", u.gain()); m.put("costPerUnit", u.costPerUnit());
+        // Gain % per 100m coins, what the list is ranked by (higher first); null when the cost is unknown or free.
+        m.put("gainPer100m", u.cost() == null || !(u.cost() > 0) ? null : u.gain() / u.cost() * 1e8);
         m.put("owned", u.owned()); m.put("blocked", u.blocked());
         m.put("rateBefore", u.rateBefore()); m.put("rateAfter", u.rateAfter());
         m.put("grind", "GRIND".equals(u.item().category));
@@ -502,6 +508,9 @@ final class WebViews {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("upgrade", upgrade(s.upgrade(), prices));
         m.put("totalGain", s.totalGain()); m.put("totalCost", s.totalCost()); m.put("rate", s.rate());
+        // 1-based step that buys the item this step changes (a gem slot on a drill bought earlier); null when none.
+        m.put("needsStep", s.needsStep());
+        m.put("needsNote", s.needsStep() == null ? "" : "Needs step " + s.needsStep());
         return m;
     }
 }

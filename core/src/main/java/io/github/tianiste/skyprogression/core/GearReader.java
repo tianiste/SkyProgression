@@ -9,7 +9,13 @@ import static io.github.tianiste.skyprogression.core.ProfileParser.*;
 /** Keeps each physical copy separate and reads its displayed stat totals once, without adding modifiers twice. */
 public final class GearReader {
     private static final Pattern BREAKING_POWER=Pattern.compile("^Breaking Power ([0-9]+)$");
-    public static String clean(String text) { return text.replaceAll("(?i)§[0-9A-FK-ORX]", "").strip(); }
+    /**
+     * Display text without colour codes, invisible format characters and doubled or non-breaking spaces, trimmed: a name
+     * like "§5 Menacing Bone Necklace" reads "Menacing Bone Necklace", so "was " + name has one space.
+     */
+    public static String clean(String text) {
+        return text.replaceAll("§.?", "").replaceAll("\\p{Cf}", "").replaceAll("[\\s\\u00A0\\u2007\\u202F]+", " ").strip();
+    }
     public static Item read(JsonElement nbt, Item definition, String location, int slot) {
         Item gear = Catalog.GSON.fromJson(Catalog.GSON.toJson(definition), Item.class);
         JsonElement attributes = at(nbt,"tag","ExtraAttributes");
