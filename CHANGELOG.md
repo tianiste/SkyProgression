@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.6.3 - 2026-12-07
+
+- Players whose pickaxe ability has neither a Mining Speed boost nor a Fortune stack (such as Pickobulus or Sheer Force)
+  no longer crash the calculations: every mining page failed for them, and the website said the profile server was down.
 - Session tracker: items that move from the inventory into a sack (a sack picking them up, `/sacks` deposits) are no longer
   counted twice, and items dropped and picked up again, or put in the crafting grid and taken back, no longer count as new
   gains. Withdrawing from a sack menu does not count either.
