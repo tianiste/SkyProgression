@@ -325,10 +325,29 @@ public final class StatBreakdown {
     }
 
     /** Value the item contributes unconditionally (stat line plus drill parts), for choosing a best-owned copy. */
-    static double itemValue(Item item, Stat stat) {
-        Breakdown scratch = new Breakdown(stat, Loadout.Kind.BEST_OWNED, StatContext.UNSPECIFIED);
+    static double itemValue(Item item, Stat stat) { return itemValue(item, stat, StatContext.UNSPECIFIED); }
+    /**
+     * One item's value in a context. A tiered bonus counts this piece alone (Mineral and Glossy Mineral spread is per
+     * piece), so a piece scored on its own is not undervalued; full set bonuses need the whole set (see armorValue).
+     */
+    static double itemValue(Item item, Stat stat, StatContext context) {
+        Breakdown scratch = new Breakdown(stat, Loadout.Kind.BEST_OWNED, context);
         itemContributions(scratch, "", item, null, new HashSet<>(), null);
         return scratch.total();
+    }
+    /** Armor pieces worn together in a context, with their full set and tiered bonuses. */
+    static double armorValue(List<Item> armor, Stat stat, StatContext context) {
+        Loadout l = Loadout.of(armor);
+        Breakdown scratch = new Breakdown(stat, Loadout.Kind.BEST_OWNED, context);
+        Set<String> setBonuses = new HashSet<>();
+        for (Item item : armor) itemContributions(scratch, "Armor", item, l, setBonuses, null);
+        return scratch.total();
+    }
+    /** Full set bonus names in an item's lore ("Full Set Bonus: Name (n/4)"). */
+    static Set<String> setBonusNames(Item item) {
+        Set<String> out = new LinkedHashSet<>();
+        for (String line : item.lore) { Matcher m = SET_BONUS.matcher(line); if (m.find()) out.add(m.group(1)); }
+        return out;
     }
 
     private static void itemContributions(Breakdown b, String category, Item item, Loadout l, Set<String> setBonuses, Integer miningLevel) {
@@ -350,7 +369,7 @@ public final class StatBreakdown {
                 String name = tiered.group(1);
                 if (!setBonuses.add("tiered:" + name)) continue; // one bonus per set, not per piece
                 int needed = Integer.parseInt(tiered.group(3)), stored = Integer.parseInt(tiered.group(2));
-                long pieces = l == null ? 0 : l.gear().stream().filter(i -> i.lore.stream().anyMatch(s -> s.startsWith("Tiered Bonus: " + name + " "))).count();
+                long pieces = l == null ? 1 : l.gear().stream().filter(i -> i.lore.stream().anyMatch(s -> s.startsWith("Tiered Bonus: " + name + " "))).count();
                 // Stored lore shows the bonus for the pieces worn when it was saved; prefer the wiki per-piece value.
                 Double perPiece = TIERED_PER_PIECE.containsKey(name) ? TIERED_PER_PIECE.get(name) : stored > 0 ? value / stored : null;
                 Condition condition = zoneCondition(text);

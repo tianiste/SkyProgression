@@ -121,8 +121,11 @@ Rule references:
 ledger per supported stat, equipped and best-owned totals, the gear used, owned tools). Owner decision
 2026-10-26: by default the gear is the best owned for the method (`Loadout.bestFor`) and the tool is the
 best owned tool (`Loadout.bestTool`). Items are scored like the upgrade ranking: Mining Fortune + the
-method's fortune type + Pristine x 100 / Spread + Mining Speed x 0.01 (speed ignored for instant blocks).
-Slots are chosen independently, so a set bonus can be broken. Owned storage includes the Loadouts
+method's fortune type + Pristine x 100 / Spread + Mining Speed x 0.01 (speed ignored for instant blocks),
+in the method's usual zone and block target. Per-piece bonuses count for each piece on its own (Mineral +100 and Glossy
+Mineral +150 Mining Spread per piece on ores and blocks), so Mycelium, Red Sand and other block methods pick Glossy
+Mineral over Divan. Armor slots are chosen independently unless a complete owned set with a full set bonus scores
+higher worn together (`Loadout.bestArmor`); equipment slots are always independent. Owned storage includes the Loadouts
 armor/equipment sets. The best catalogued pet is chosen; an
 active pet whose stats are not catalogued is kept because it cannot be compared. The mod's Breakdown tab shows it; automatic totals feed
 Upgrades and Rates unless the player typed a manual value for that stat. The zone defaults to the
