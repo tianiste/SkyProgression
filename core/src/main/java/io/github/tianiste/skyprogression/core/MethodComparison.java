@@ -131,8 +131,27 @@ public final class MethodComparison {
         boolean gem = MethodRates.gem(m) != null;
         Price p = prices.get(mode == PriceMode.NPC_SELL && gem ? m.product : priceId(m));
         if (p == null) return "";
-        if (mode != PriceMode.NPC_SELL) return p.source + ", " + p.updatedAt + "; before Bazaar tax";
-        return "Hypixel items resource, fetched " + p.npcUpdatedAt + (gem ? "; Rough NPC price x 512,000 per Flawless" : "");
+        if (mode != PriceMode.NPC_SELL) {
+            String at = time(p.updatedAt, java.time.Instant.now());
+            return p.source + (at.isEmpty() ? "" : at.startsWith("at ") || at.startsWith("on ") ? " " + at : ", " + at) + "; before Bazaar tax";
+        }
+        String at = time(p.npcUpdatedAt, java.time.Instant.now());
+        return "Hypixel items resource" + (at.isEmpty() ? "" : ", fetched " + at) + (gem ? "; Rough NPC price x 512,000 per Flawless" : "");
+    }
+    /**
+     * A quote time readers can scan: "at 19:24 UTC" on the day of {@code now}, else "on 5 Dec, 19:24 UTC" (with the year when it
+     * differs). Text that is not an ISO instant ("Current lowest BIN") is returned as it is.
+     */
+    public static String time(String stamp, java.time.Instant now) {
+        if (stamp == null || stamp.isBlank()) return "";
+        java.time.ZonedDateTime t, n = now.atZone(java.time.ZoneOffset.UTC);
+        try { t = java.time.Instant.parse(stamp.strip()).atZone(java.time.ZoneOffset.UTC); }
+        catch (java.time.format.DateTimeParseException e) { return stamp.strip(); }
+        String clock = String.format(Locale.ROOT, "%02d:%02d UTC", t.getHour(), t.getMinute());
+        if (t.toLocalDate().equals(n.toLocalDate())) return "at " + clock;
+        String day = t.getDayOfMonth() + " " + t.getMonth().getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH)
+                + (t.getYear() == n.getYear() ? "" : " " + t.getYear());
+        return "on " + day + ", " + clock;
     }
 
     /**
@@ -184,7 +203,7 @@ public final class MethodComparison {
         if (signUnknown) { hourly = null; unit = null; atLeast = false; }
         String note = skipped ? "skipped: the expected loot is worth less than the key at these prices, so it counts 0"
                 : signUnknown ? "coins unknown: the priced loot is worth less than the key; the unpriced " + names + " decide whether opening it pays"
-                : !Double.isFinite(d.perHour()) ? "amount unknown"
+                : !Double.isFinite(d.perHour()) ? "" // the amount is null: the page says "amount unknown" once
                 : unit == null ? (missing.isEmpty() ? "coins unknown" : "coins unknown: no price for " + names)
                 : atLeast ? "at least: " + missing.size() + " unpriced item" + (missing.size() == 1 ? "" : "s") + " left out (" + names + ")" : "";
         return new DropValue(d, unit, hourly, atLeast, note);

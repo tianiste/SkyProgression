@@ -231,11 +231,18 @@ public final class StatBreakdown {
     /** Wiki Pet Items, Bejeweled Collar (Rare pet item): +25 Mining Speed and +10 Mining Fortune. */
     static final String BEJEWELED_COLLAR = "BEJEWELED_COLLAR";
     /** Wiki Snail Pet, Slow and Steady (Rare+): +1 Block Fortune per N Speed above 100; N at level 100 by rarity, -0.03 per level. */
+    /**
+     * Pets whose stats and perks have nothing for mining (wiki pet pages), so they count 0 instead of unknown.
+     * Ankylosaurus: Health, Defense, True Defense; Armored Tank, Unyielding, Clubbed Tail
+     * (<https://hypixelskyblock.minecraft.wiki/w/Ankylosaurus_Pet>).
+     */
+    static final Set<String> NO_MINING_STATS = Set.of("ANKYLOSAURUS");
     static final Map<String, Double> SNAIL_SPEED_PER_FORTUNE = Map.of("RARE", 3.0, "EPIC", 3.0, "LEGENDARY", 2.0, "MYTHIC", 2.0);
     private static final List<String> TIERS = List.of("COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC");
 
     private static final Pattern BRACKET = Pattern.compile("^(.+?):\\s*[+-]?[0-9,.]+\\s*\\[\\+([0-9,.]+)\\]");
-    private static final Pattern STAT_LINE = Pattern.compile("^[A-Z][A-Za-z' ]+:\\s*[+-]?[0-9]");
+    private static final Pattern BRACKET_VALUE = Pattern.compile("\\[\\+([0-9,.]+)\\]");
+    private static final Pattern STAT_LINE =Pattern.compile("^[A-Z][A-Za-z' ]+:\\s*[+-]?[0-9]");
     private static final Pattern SET_BONUS = Pattern.compile("Full Set Bonus: (.+?) \\((\\d+)/(\\d+)\\)");
     /** Bonus that grows with each piece worn; counted once per set, per piece worn in the loadout. */
     private static final Pattern TIERED_BONUS = Pattern.compile("Tiered Bonus: (.+?) \\((\\d+)/(\\d+)\\)");
@@ -348,7 +355,7 @@ public final class StatBreakdown {
                 Double perPiece = TIERED_PER_PIECE.containsKey(name) ? TIERED_PER_PIECE.get(name) : stored > 0 ? value / stored : null;
                 Condition condition = zoneCondition(text);
                 if (perPiece == null) b.contributions.add(new Contribution(category, name + " tiered bonus", b.stat, null, null, condition.text(),
-                        State.COUNTED, Confidence.UNKNOWN, "Per-piece value unknown."));
+                        State.COUNTED, Confidence.UNKNOWN, "The lore names this tiered set bonus but not its value per piece, so it is not counted."));
                 else if (pieces == 0) b.contributions.add(new Contribution(category, name + " tiered bonus", b.stat, 0.0, perPiece * needed,
                         condition.text(), State.MISSING, Confidence.KNOWN, "0/" + needed + " pieces in this loadout."));
                 else add(b, category, name + " tiered bonus (" + pieces + "/" + needed + ")", perPiece * pieces, perPiece * needed, condition,
@@ -419,19 +426,26 @@ public final class StatBreakdown {
         Double expected = null;
         if (books > 0 && b.stat == Stat.MINING_SPEED) expected = 10.0 * Math.min(books, 5);
         else if (books > 0 && b.stat == Stat.MINING_FORTUNE) expected = 5.0;
-        Double shown = null;
+        // A stat line can carry several brackets ("Mining Speed: +3,120 [+500] [+50] (+60)"); Polarvoid is the one that matches.
+        List<Double> shown = new ArrayList<>();
         for (String line : item.lore) {
             Matcher m = BRACKET.matcher(line);
-            if (m.find() && m.group(1).equals(b.stat.label)) shown = Double.parseDouble(m.group(2).replace(",", ""));
+            if (!m.find() || !m.group(1).equals(b.stat.label)) continue;
+            Matcher each = BRACKET_VALUE.matcher(line);
+            while (each.find()) shown.add(Double.parseDouble(each.group(1).replace(",", "")));
         }
         String source = item.name + ": Polarvoid " + books;
-        if (shown != null && expected != null && shown.equals(expected))
-            b.contributions.add(new Contribution(category, source, b.stat, shown, b.stat == Stat.MINING_SPEED ? 50.0 : 5.0, "",
+        if (expected != null && shown.remove(expected))
+            b.contributions.add(new Contribution(category, source, b.stat, expected, b.stat == Stat.MINING_SPEED ? 50.0 : 5.0, "",
                     State.COUNTED, Confidence.KNOWN, "Shown in brackets outside the stat line total; matches the Polarvoid Book rule."));
-        else if (shown != null || expected != null)
-            b.contributions.add(new Contribution(category, shown != null && books == 0 ? item.name + ": bracketed bonus" : source, b.stat,
-                    null, null, "", State.COUNTED, Confidence.UNKNOWN,
-                    "Bracketed lore value " + shown + " does not match the expected Polarvoid bonus " + expected + "."));
+        else if (expected != null)
+            b.contributions.add(new Contribution(category, source, b.stat, null, null, "", State.COUNTED, Confidence.UNKNOWN,
+                    "The lore shows no +" + fmt(expected) + " in brackets for " + books + " Polarvoid Book" + (books == 1 ? "" : "s")
+                            + ", so this bonus could not be confirmed and is not counted."));
+        for (double other : shown)
+            b.contributions.add(new Contribution(category, item.name + ": +" + fmt(other) + " in brackets", b.stat, null, null, "",
+                    State.COUNTED, Confidence.UNKNOWN,
+                    "The lore shows +" + fmt(other) + " in brackets next to the stat; its source is not identified, so it is not counted."));
     }
 
     private static List<List<String>> paragraphs(List<String> lore) {
@@ -483,7 +497,7 @@ public final class StatBreakdown {
     public static Map<Stat, Double> petStats(Loadout.Pet pet, StatContext context, boolean drill) {
         Map<Stat, Double> out = new EnumMap<>(Stat.class);
         if (pet == null) return out;
-        if (PET_STATS.stream().noneMatch(s -> s.type.equals(pet.type()))) return null;
+        if (PET_STATS.stream().noneMatch(s -> s.type.equals(pet.type())) && !NO_MINING_STATS.contains(pet.type())) return null;
         for (Stat stat : SUPPORTED) {
             Double v = petValue(pet, stat, context, drill);
             if (v == null) return null;
@@ -517,6 +531,7 @@ public final class StatBreakdown {
     }
 
     private static void petContributions(Breakdown b, Loadout.Pet pet, boolean drill) {
+        if (NO_MINING_STATS.contains(pet.type())) { b.notes.add(pet.label() + " has no mining stats, so it adds nothing here."); return; }
         boolean catalogued = PET_STATS.stream().anyMatch(s -> s.type.equals(pet.type()));
         if (!catalogued) b.contributions.add(new Contribution("Pet", pet.label(), b.stat, null, null, "", State.COUNTED,
                 Confidence.UNKNOWN, "This pet's stats are not catalogued yet."));
@@ -893,7 +908,7 @@ public final class StatBreakdown {
         boolean active = "true".equals(string(cookie, "false"));
         // Booster Cookie: +25 Mining Wisdom (wiki Mining Wisdom); read from the API (owner decision 2026-10-26).
         double value = b.stat == Stat.MINING_WISDOM ? 25 : 0;
-        if (!cookie.isJsonNull())
+        if (!cookie.isJsonNull() && value > 0) // only Wisdom: a "+0" row on every other stat card is noise
             b.contributions.add(new Contribution("Buff", "Booster Cookie", b.stat, active ? value : 0.0, value, "",
                     active ? State.COUNTED : State.MISSING, Confidence.KNOWN,
                     value > 0 ? (active ? "Active (profile.cookie_buff_active)." : "Not active.") : "Grants Wisdom and Magic Find, no " + b.stat.label + "."));

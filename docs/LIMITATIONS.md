@@ -69,7 +69,8 @@ is "assumed" is labelled in the interface where it affects a number.
   Missing HOTM perks, other armor sets, other pets and tools are not added, so it is never a fully maxed account.
 - **Best owned gear** is chosen slot by slot with a scoring heuristic (relevant Fortune, Pristine, Spread, a little Speed),
   not an optimizer, so it can break a set bonus or disagree with a fully modelled setup. An active pet with uncatalogued
-  stats is kept because it cannot be compared.
+  stats is kept because it cannot be compared (pets known to have no mining stats, such as Ankylosaurus, count zero and
+  can be swapped).
 - **Distance from a validated method maximum** is not shown because no maximum has been validated.
 
 ## Rates and coins per hour

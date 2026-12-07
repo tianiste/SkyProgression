@@ -93,8 +93,16 @@ public final class ProgressionEngine {
     }
 
     /** One plan step: the upgrade taken (gain against the previous step), the running gain and cost, and the rate after it. */
-    /** totalResale: known sale value of everything the steps so far replace; unpricedResale: replaced items without a sale price. */
-    public record Step(Upgrade upgrade, double totalGain, double totalCost, Double rate, double totalResale, int unpricedResale) {}
+    /**
+     * totalResale: known sale value of everything the steps so far replace; unpricedResale: replaced items without a sale price.
+     * needsStep: the 1-based step that buys the item this step changes in place (a gem slot on a drill an earlier step bought),
+     * or null. Such a step can rank after a dearer one only because its item did not exist before.
+     */
+    public record Step(Upgrade upgrade, double totalGain, double totalCost, Double rate, double totalResale, int unpricedResale, Integer needsStep) {
+        public Step(Upgrade upgrade, double totalGain, double totalCost, Double rate, double totalResale, int unpricedResale) {
+            this(upgrade, totalGain, totalCost, rate, totalResale, unpricedResale, null);
+        }
+    }
     /**
      * Step-by-step plan: take the available upgrade with the lowest known cost per 1%, apply it (gear, stats, ability,
      * used materials), recompute every candidate from the new state, repeat. Blocked and unpriced upgrades are skipped.
@@ -296,13 +304,14 @@ public final class ProgressionEngine {
                 banned.add(id(earlier));
                 return null;
             }
+            Integer needs = needs(best, taken);
             taken.add(best);
             Upgrade u = best.upgrade();
             now.commit(best);
             total += u.cost();
             if (!u.resaleNote().isEmpty()) { if (u.resale() != null) resale += u.resale(); else unpriced++; }
             double rate = metric(m, now.stats, now.current);
-            Step step = new Step(u, (rate / start - 1) * 100, total, u.rateAfter(), resale, unpriced);
+            Step step = new Step(u, (rate / start - 1) * 100, total, u.rateAfter(), resale, unpriced, needs);
             steps.add(step);
             trail.chosen.add(best);
             trail.steps.add(step);
@@ -436,6 +445,27 @@ public final class ProgressionEngine {
         return null;
     }
     private static String id(Candidate c) { return c.set() != null ? "set:" + c.upgrade().item().name : c.upgrade().item().id; }
+    /** The 1-based step among taken that last bought the item c changes in place, or null (c buys a whole item, or the item was owned). */
+    private static Integer needs(Candidate c, List<Candidate> taken) {
+        if (c.parts() != null) {
+            Integer n = null;
+            for (Candidate x : c.parts()) { Integer k = needs(x, taken); if (k != null && (n == null || k > n)) n = k; }
+            return n;
+        }
+        if (c.apply() == null || c.upgrade().current() == null) return null;
+        String group = c.upgrade().current().group;
+        for (int i = taken.size() - 1; i >= 0; i--) if (buys(taken.get(i), group)) return i + 1;
+        return null;
+    }
+    /** Whether a step puts a new item into the gear slot group: a purchase, a set, or a forge into the next tool (not other in-place changes). */
+    private static boolean buys(Candidate t, String group) {
+        if (t.parts() != null) return t.parts().stream().anyMatch(x -> buys(x, group));
+        if (t.set() != null) return t.set().stream().anyMatch(i -> group.equals(i.group));
+        if (t.pet() != null || t.profile() != null) return false;
+        Upgrade u = t.upgrade();
+        if (t.apply() != null) return u.current() != null && group.equals(u.current().group) && GearUpgrades.forged(u.item().name);
+        return group.equals(u.item().group);
+    }
     /** Investments a step makes: the slot of the gear it changes or fills, and the part it fits. */
     private static Set<String> owns(Candidate c) {
         Upgrade u = c.upgrade();

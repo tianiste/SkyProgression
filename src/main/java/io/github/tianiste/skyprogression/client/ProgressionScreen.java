@@ -792,7 +792,8 @@ public final class ProgressionScreen extends Screen {
         String buy="Owned materials are used first. Costs are what you pay; net subtracts what the replaced item sells for.";
         if(!focused){
             Card head=card("Step-by-step plan",GOLD,FULL);
-            head.tip="Takes the best value, applies it and recomputes, up to "+PLAN_STEPS+" steps. Unpriced and blocked upgrades are skipped.\n"+model+"\n"+buy;
+            head.tip="Takes the best value, applies it and recomputes, up to "+PLAN_STEPS+" steps. Unpriced and blocked upgrades are skipped.\n"
+                    +"Each step's gain is measured after the earlier steps, so it can differ from the same upgrade in All upgrades (each on its own).\n"+model+"\n"+buy;
             if(plan.isEmpty())head.line("No priced upgrade available to plan with.",MUTED);
             else{var last=plan.getLast();
                 head.right="+"+fmt(last.totalGain())+"% "+(rated?"rate":"drops")+" for "+coins(last.totalCost());head.rightColor=GREEN;
@@ -804,7 +805,7 @@ public final class ProgressionScreen extends Screen {
                 for(var step:plan){var u=step.upgrade();n++;
                     Card c=card("",GOLD,n%2==1?0:1);
                     c.add(new Entry(upgradeIcon(u),n+". "+u.item().name+(u.current()!=null&&u.item().modification?" ("+u.current().name+")":""),TEXT,
-                            "Total +"+fmt(step.totalGain())+"% for "+coins(step.totalCost()),MUTED,"+"+fmt(u.gain())+"%",GREEN,costText(u),Objects.equals(u.cost(),0.0)?GREEN:TEXT,
+                            (step.needsStep()==null?"":"Needs step "+step.needsStep()+" | ")+"Total +"+fmt(step.totalGain())+"% for "+coins(step.totalCost()),MUTED,"+"+fmt(u.gain())+"%",GREEN,costText(u),Objects.equals(u.cost(),0.0)?GREEN:TEXT,
                             upgradeTip(u,false)+(step.rate()!=null?"\n§7After this step: "+fmt(step.rate())+" "+MethodRates.unit(method,ability()):""),null));
                 }
                 if(n%2==1)card("",GOLD,1).line(plan.size()==PLAN_STEPS?"First "+PLAN_STEPS+" steps shown.":"End of the plan.",MUTED);
@@ -813,7 +814,7 @@ public final class ProgressionScreen extends Screen {
         }
         Card list=card(focused?stat.label+" | cheapest points first":"All upgrades, best value first",GOLD,FULL);
         list.right=upgrades.size()+" found";
-        list.tip=model+"\nEach card compares with your current setup: alternatives, not one shopping list.\n"+buy;
+        list.tip=model+"\nEach card is measured on its own against your current setup, ranked by gain per coin: alternatives, not one shopping list.\n"+buy;
         if(upgrades.isEmpty()){list.line("No supported upgrades found. This does not mean the account is maxed.",MUTED);return;}
         int rank=0;
         for(var u:upgrades){rank++;
@@ -946,8 +947,8 @@ public final class ProgressionScreen extends Screen {
             var gem=MethodRates.gem(method);var b=MethodRates.block(method);
             if(b==null){
                 var rate=MethodRates.gems(method,data.effective(method),i.efficiency,r==null?null:r.ability,zone);
-                c.tip=gem.name()+" (block strength "+fmt(gem.strength())+")\nGuide reference ("+gem.guideNote()+", "+fmt(gem.guideEfficiency())+"% efficiency): "+fmt(gem.guideFlawlessPerHour())+" Flawless / hour";
-                c.add(new Big(fmt(rate.flawlessPerHour()),"Flawless "+gem.name().split(" ")[0]+" / hour",CYAN,null,null));
+                c.tip=gem.name()+" (block strength "+fmt(gem.strength())+")\nGuide reference ("+gem.guideNote()+", "+fmt(gem.guideEfficiency())+"% efficiency): "+fmt(gem.guideFlawlessPerHour())+" "+MethodComparison.itemName(method)+"/h";
+                c.add(new Big(fmt(rate.flawlessPerHour()),MethodComparison.itemName(method)+"/h",CYAN,null,null));
                 coinPairs(c,rate.flawlessPerHour());
                 c.pair("Efficiency",fmt(i.efficiency)+"%",TEXT).pair("Blocks / hour",fmt(rate.blocksPerHour()),TEXT).pair("Rough / block",fmt(rate.roughPerBlock()),TEXT);
                 c.add(new Pair("Mining Speed",MUTED,fmt(rate.speed())+": "+rate.ticks()+" ticks",TEXT,rate.uptime()>0?rate.boostedTicks()+" ticks during the ability ("+fmt(rate.uptime()*100)+"% uptime)":null,null));
