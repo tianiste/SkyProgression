@@ -172,8 +172,12 @@ public final class MethodRates {
         if (next >= 0) rest = rest.substring(0, next);
         Matcher boost = BOOST.matcher(rest), cooldown = COOLDOWN.matcher(rest), stack = STACK.matcher(rest);
         boolean b = boost.find(), st = !b && stack.find();
-        return new Ability(name.group(1).strip(), b ? Double.parseDouble(boost.group(1)) : null, b ? Double.parseDouble(boost.group(2)) : st ? Double.parseDouble(stack.group(2)) : null,
-                cooldown.find() ? Double.parseDouble(cooldown.group(1)) : null, st ? Double.parseDouble(stack.group(1)) : null);
+        // Boxed on purpose: a ternary mixing a parsed double with null unboxes the null (abilities with neither, such as Pickobulus).
+        Double percent = null, duration = null, perBlock = null, cool = null;
+        if (b) { percent = Double.valueOf(boost.group(1)); duration = Double.valueOf(boost.group(2)); }
+        else if (st) { perBlock = Double.valueOf(stack.group(1)); duration = Double.valueOf(stack.group(2)); }
+        if (cooldown.find()) cool = Double.valueOf(cooldown.group(1));
+        return new Ability(name.group(1).strip(), percent, duration, cool, perBlock);
     }
 
     /** Break time in ticks (wiki Mining Speed): round(30 x strength / speed), at least 4, or 1 above 60 x strength. */
