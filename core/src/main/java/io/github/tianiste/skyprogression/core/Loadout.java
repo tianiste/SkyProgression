@@ -180,9 +180,41 @@ public final class Loadout {
         return value.applyAsDouble(Stat.MINING_FORTUNE) + value.applyAsDouble(m.fortune) + value.applyAsDouble(m.spread())
                 + (m.gems() ? value.applyAsDouble(Stat.PRISTINE) * 100 : 0) + (m.instant ? 0 : value.applyAsDouble(Stat.MINING_SPEED) * .01);
     }
-    /** Item value for a method's yield (unconditional stat lines and drill parts). */
+    /** Item value for a method's yield in its usual zone and block target (stat lines, drill parts, per-piece bonuses). */
     static double methodValue(Item item, MiningMethod m) {
-        return weigh(m, s -> StatBreakdown.itemValue(item, s));
+        StatContext context = m.usualContext();
+        return weigh(m, s -> StatBreakdown.itemValue(item, s, context));
+    }
+    /** A scratch loadout holding only these armor pieces, for set-bonus counting. */
+    static Loadout of(List<Item> armor) {
+        Loadout l = new Loadout(Kind.BEST_OWNED, new Owned());
+        l.armor.addAll(armor);
+        return l;
+    }
+    /**
+     * Best armor for the method: the best piece per slot, unless a complete owned set with a full set bonus scores
+     * higher worn together. Per-piece bonuses (Mineral, Glossy Mineral) are counted per slot already.
+     */
+    static List<Item> bestArmor(Owned owned, MiningMethod m, Comparator<Item> byValue, List<String> notes) {
+        List<Item> mixed = new ArrayList<>();
+        for (String slot : ARMOR) owned.items.stream().filter(i -> i.category.equals(slot) && i.applies(m)).max(byValue).ifPresent(mixed::add);
+        StatContext context = m.usualContext();
+        java.util.function.ToDoubleFunction<List<Item>> score = pieces -> weigh(m, s -> StatBreakdown.armorValue(pieces, s, context));
+        List<Item> best = mixed;
+        double bestScore = score.applyAsDouble(mixed);
+        String bestSet = null;
+        Set<String> sets = new LinkedHashSet<>();
+        owned.items.stream().filter(i -> ARMOR.contains(i.category)).forEach(i -> sets.addAll(StatBreakdown.setBonusNames(i)));
+        for (String set : sets) {
+            List<Item> pieces = new ArrayList<>();
+            for (String slot : ARMOR) owned.items.stream().filter(i -> i.category.equals(slot) && i.applies(m)
+                    && StatBreakdown.setBonusNames(i).contains(set)).max(byValue).ifPresent(pieces::add);
+            if (pieces.size() < ARMOR.size()) continue;
+            double value = score.applyAsDouble(pieces);
+            if (value > bestScore) { best = pieces; bestScore = value; bestSet = set; }
+        }
+        if (bestSet != null) notes.add("Armor: the full set with " + bestSet + " beats mixing single pieces for " + m.label + ".");
+        return best;
     }
     /** Pet value for a method in its usual zone and block target, or null when a catalogued value is missing. */
     static Double methodValue(Pet pet, MiningMethod m) {
@@ -197,14 +229,14 @@ public final class Loadout {
     }
     /**
      * Best owned gear for the method: one copy per armor/equipment slot from all readable storage, the
-     * given tool, one accessory per family and the best catalogued pet. Slots are chosen independently,
-     * so a full set bonus can be broken when single pieces score higher.
+     * given tool, one accessory per family and the best catalogued pet. Armor keeps a full set when its set
+     * bonus outweighs the best single pieces (bestArmor); equipment slots are chosen independently.
      */
     public static Loadout bestFor(Owned owned, MiningMethod m, String tool) {
         Loadout l = new Loadout(Kind.BEST_OWNED, owned);
         Map<Item, Double> values = new IdentityHashMap<>();
         Comparator<Item> byValue = Comparator.comparingDouble(i -> values.computeIfAbsent(i, item -> methodValue(item, m)));
-        for (String slot : ARMOR) owned.items.stream().filter(i -> i.category.equals(slot) && i.applies(m)).max(byValue).ifPresent(l.armor::add);
+        l.armor.addAll(bestArmor(owned, m, byValue, l.notes));
         for (String slot : EQUIPMENT) owned.items.stream().filter(i -> i.category.equals(slot) && i.applies(m)).max(byValue).ifPresent(l.equipment::add);
         l.tool = pick(owned, tool, l.notes);
         l.accessories.addAll(uniqueFamilies(owned.items.stream().filter(i -> i.category.equals("ACCESSORY")).toList(), l.notes));

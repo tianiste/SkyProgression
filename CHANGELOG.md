@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Best owned armor for Mycelium, Red Sand and other block methods is Glossy Mineral instead of Divan: the per-piece
+  Mining Spread of Mineral and Glossy Mineral armor was not counted when each slot was scored, so Divan always won on
+  Fortune. Armor also keeps a complete set when its full set bonus beats mixing single pieces.
+
 ## 0.6.3 - 2026-12-07
 
 - Players whose pickaxe ability has neither a Mining Speed boost nor a Fortune stack (such as Pickobulus or Sheer Force)

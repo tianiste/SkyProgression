@@ -19,10 +19,17 @@ public final class ProgressionEngine {
         return result;
     }
     private double score(Item item, MiningMethod m, Stat focus) {
-        if (focus != null) return stat(item.stats, focus);
+        if (focus != null) return stat(item.stats, focus) + perPieceSpread(item, m, focus);
         return stat(item.stats, Stat.MINING_FORTUNE) + stat(item.stats, m.fortune)
                 + (m.gems() ? stat(item.stats, Stat.PRISTINE) * 100 + stat(item.stats, Stat.GEMSTONE_SPREAD) : stat(item.stats, Stat.MINING_SPREAD))
-                + (m.instant ? 0 : stat(item.stats, Stat.MINING_SPEED) * .01);
+                + (m.instant ? 0 : stat(item.stats, Stat.MINING_SPEED) * .01) + perPieceSpread(item, m, focus);
+    }
+    /** Mineral (+100) and Glossy Mineral (+150) Mining Spread per piece on ores and blocks (wiki), so each piece scores it alone. */
+    private static double perPieceSpread(Item item, MiningMethod m, Stat focus) {
+        if (focus != null && focus != Stat.MINING_SPREAD) return 0;
+        if (m.gems() || !ARMOR.contains(item.group)) return 0;
+        if (m.target() != StatContext.Target.ORE && m.target() != StatContext.Target.BLOCK) return 0;
+        return item.id.startsWith("GLOSSY_MINERAL_") ? 150 : item.id.startsWith("MINERAL_") ? 100 : 0;
     }
     public Map<Stat, Double> subtotal(Profile p, MiningMethod m) {
         Map<Stat, Double> result = new EnumMap<>(Stat.class);

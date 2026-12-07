@@ -67,8 +67,9 @@ is "assumed" is labelled in the interface where it affects a number.
 - **Attainable maximum** keeps your loadout (one tool, pet, armor set and tree). Gear stat lines have no maximum from a
   primary source (it depends on reforge, gems, enchantments and recombobulation), so most stats show "unknown, at least X".
   Missing HOTM perks, other armor sets, other pets and tools are not added, so it is never a fully maxed account.
-- **Best owned gear** is chosen slot by slot with a scoring heuristic (relevant Fortune, Pristine, Spread, a little Speed),
-  not an optimizer, so it can break a set bonus or disagree with a fully modelled setup. An active pet with uncatalogued
+- **Best owned gear** is chosen with a scoring heuristic (relevant Fortune, Pristine, Spread, a little Speed), not an
+  optimizer. Armor keeps a full set when its set bonus wins; equipment is chosen slot by slot and can break a set bonus,
+  and the result can still disagree with a fully modelled setup. An active pet with uncatalogued
   stats is kept because it cannot be compared (pets known to have no mining stats, such as Ankylosaurus, count zero and
   can be swapped).
 - **Distance from a validated method maximum** is not shown because no maximum has been validated.
