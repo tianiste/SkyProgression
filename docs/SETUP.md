@@ -117,8 +117,8 @@ details; lines starting with + expand on click.
   **Session: Start**) and pauses after 60 s without one. It counts inventory pickups, the [Sacks] chat summaries and Pristine
   procs, and shows measured items / hour and coins / hour next to the model, with active time and uptime. It keeps running
   with /sp closed; **HUD: On** shows a one-line summary in the corner. **Session: Stop**, then **Save session** writes it to
-  `config/skyprogression-sessions.json`; **Reset session** clears it. Don't move mined items from your inventory into sacks
-  mid-session (they would count twice).
+  `config/skyprogression-sessions.json`; **Reset session** clears it. Moving mined items into sacks, or dropping and
+  picking them up again, does not count them twice.
 - **More** (gear button or F1): Type Stats, stat focus, Demo, HOTM and skill progress, powder, the gear audit for the
   focused stat, profile notes and help.
 
