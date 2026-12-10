@@ -356,6 +356,12 @@ Attainable maximum (`Breakdown.attainable`, `StatsReport.Ledger.attainable/attai
   armor), other pets/tools, situational, temporary and untrackable sources are not added, so it is never a maxed account.
 - Gear stat lines have no maximum from a primary source (it depends on reforge, gems, enchantments and recombobulation), so
   any stat with a counted gear line shows "Attainable: unknown, at least X" with X = the total with those lines as they are.
+- Where the attainable total is unknown, the bar ends at the wiki's theoretical maximum for the whole account (`Stat.wikiMax`,
+  service field `wikiMax`; each stat page's "Theoretical maximum" section on hypixelskyblock.minecraft.wiki, read
+  2026-12-10): Mining Speed 11,440 (flat; 45,760 with Mining Speed Boost), Mining Fortune 3,530.5, Gemstone Fortune 589,
+  Ore Fortune 370, Dwarven Metal Fortune 150, Mining Spread 1,964.76, Pristine 21.35, Cold Resistance 210.65 (Mineshafts
+  with Jerry), Breaking Power 12. It is never below X. Gemstone Spread (wiki: 17.6 + 0.5 per 20 Cold Resistance, a formula),
+  Block Fortune, Mining Wisdom, Heat Resistance, cooldown and the powder buffs have no wiki total and still show "≥ X".
   Fixture: Fortune unknown (at least 1,842.7), Cold unknown (at least 40), cooldown 19% (tank 10% and attribute 10%), All
   Powder 50%, Mithril / Gemstone / Glacite Powder 10%.
 

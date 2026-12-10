@@ -341,12 +341,25 @@ public final class ProgressionScreen extends Screen {
         for(Stat s:method.relevantStats()){
             Double v=e.get(s);var l=r==null?null:r.ledger(s);
             if(v==null){c.add(new Meter(s.label,"?",MUTED,0,MUTED,"Neither known nor entered.",null));continue;}
-            double max=l==null?v:l.attainable!=null?l.attainable:l.attainableKnown;
+            double max=l==null?v:barMax(l);
             boolean maxed=l!=null&&l.attainable!=null&&v>=l.attainable-1e-9;
             String value=(l!=null&&!l.complete&&!manual.containsKey(s)?"at least ":"")+amount(s,v)+(manual.containsKey(s)?" *":"");
-            c.add(new Meter(s.label,value+(l==null?"":"  / "+(l.attainable==null?"≥":"")+amount(s,max)),maxed?GREEN:TEXT,max>0?v/Math.max(v,max):0,maxed?GREEN:CYAN,
+            c.add(new Meter(s.label,value+(l==null?"":"  / "+maxText(l)),maxed?GREEN:TEXT,max>0?v/Math.max(v,max):0,maxed?GREEN:CYAN,
                     l==null?"Manual value (Type Stats).":sourcesTip(l,5),()->switchTab(GEAR)));
         }
+    }
+    /**
+     * The bar's end: the attainable total with this loadout; where a source's maximum is unknown, the wiki's theoretical
+     * maximum for the stat (Stat.wikiMax), else the known lower bound.
+     */
+    private static double barMax(StatsReport.Ledger l){
+        if(l.attainable!=null)return l.attainable;
+        Double wiki=l.stat.wikiMax();
+        return wiki!=null?Math.max(wiki,l.attainableKnown):l.attainableKnown;
+    }
+    private String maxText(StatsReport.Ledger l){
+        if(l.attainable!=null)return amount(l.stat,l.attainable);
+        return l.stat.wikiMax()!=null?amount(l.stat,barMax(l))+" wiki max":"≥"+amount(l.stat,l.attainableKnown);
     }
     /** Top counted sources of a ledger, largest first, as tooltip lines. */
     private String sourcesTip(StatsReport.Ledger l,int limit){
@@ -648,13 +661,14 @@ public final class ProgressionScreen extends Screen {
     /** One stat: a bar split by source category, a legend, the top sources, and the hidden sources behind one expandable line. */
     private void statCard(StatsReport r,StatsReport.Ledger l){
         var manual=data.inputs(method).stats;Double override=manual.get(l.stat);
-        double max=l.attainable!=null?l.attainable:l.attainableKnown;boolean maxed=l.attainable!=null&&l.total>=l.attainable-1e-9;
+        double max=barMax(l);boolean maxed=l.attainable!=null&&l.total>=l.attainable-1e-9;
         Card c=card(l.stat.label,l.stat==stat||method.relevantStats().contains(l.stat)?GOLD:CYAN,AUTO);
-        c.right=(l.complete?"":"≥")+amount(l.stat,l.total)+" / "+(l.attainable==null?"≥":"")+amount(l.stat,max)+(maxed?" ✔":"");c.rightColor=maxed?GREEN:TEXT;
+        c.right=(l.complete?"":"≥")+amount(l.stat,l.total)+" / "+maxText(l)+(maxed?" ✔":"");c.rightColor=maxed?GREEN:TEXT;
         StringJoiner tip=new StringJoiner("\n");
         tip.add(l.stat==Stat.PICKAXE_ABILITY_COOLDOWN?"Reductions multiply: 1 - product of (1 - each). Sum of the parts: "+amount(l.stat,l.flat)
                 :"Flat "+amount(l.stat,l.flat)+(l.multiplier!=1?" x "+fmt(l.multiplier)+" from additive % buffs":""));
-        if(l.attainable==null&&l.unknownMaxima>0)tip.add("Attainable: at least "+amount(l.stat,l.attainableKnown)+" ("+l.unknownMaxima+" source"+(l.unknownMaxima==1?"":"s")+", such as gear lines, without a known maximum)");
+        if(l.attainable==null&&l.unknownMaxima>0)tip.add("Attainable: at least "+amount(l.stat,l.attainableKnown)+" ("+l.unknownMaxima+" source"+(l.unknownMaxima==1?"":"s")+", such as gear lines, without a known maximum)"
+                +(l.stat.wikiMax()!=null?"\nWiki theoretical maximum (whole account, every best source): "+amount(l.stat,l.stat.wikiMax()):""));
         if(r.bestGear&&l.equipped!=null)tip.add("Wearing now: "+amount(l.stat,l.equipped));
         if(!r.bestGear&&l.bestOwned!=null)tip.add("Best owned gear: "+amount(l.stat,l.bestOwned));
         l.notes.stream().limit(3).forEach(tip::add);
