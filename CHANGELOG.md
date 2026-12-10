@@ -5,6 +5,9 @@
 - Best owned armor for Mycelium, Red Sand and other block methods is Glossy Mineral instead of Divan: the per-piece
   Mining Spread of Mineral and Glossy Mineral armor was not counted when each slot was scored, so Divan always won on
   Fortune. Armor also keeps a complete set when its full set bonus beats mixing single pieces.
+- Necklaces, cloaks, belts, gloves, gemstones and other items Hypixel now draws with its own resource pack show their real
+  icon instead of a sheet of paper while that pack is loaded, and the slot's generic icon otherwise. Accessories that
+  moved to the pack, such as the Haste Ring, keep their head texture without it.
 
 ## 0.6.3 - 2026-12-07
 

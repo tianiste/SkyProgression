@@ -3,6 +3,8 @@ package io.github.tianiste.skyprogression.client;
 import com.google.gson.*;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -16,12 +18,14 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * SkyBlock item icons: the item's base material, leather colour or head texture from the bundled table
  * (generated from the official items resource), plus its SkyBlock ID in custom_data, which is what
- * texture-pack mods use to apply SkyBlock textures. The table is read off the render thread by {@link #load()}.
+ * texture-pack mods use to apply SkyBlock textures. Items Hypixel draws only with its server resource pack (base
+ * material paper) use that pack's model while it is loaded, else no icon, so the caller shows the slot's generic one.
+ * The table is read off the render thread by {@link #load()}.
  */
 final class Icons {
     private Icons() {}
-    /** id: custom_data id when it differs from the key (pets are "PET"); pet: the petInfo JSON of a pet. */
-    private record Entry(String material, int durability, String color, String texture, String id, String pet) {}
+    /** id: custom_data id when it differs from the key (pets are "PET"); pet: the petInfo JSON of a pet; model: Hypixel resource-pack item model, or null. */
+    private record Entry(String material, int durability, String color, String texture, String id, String pet, Identifier model) {}
     private static volatile Map<String, Entry> table = Map.of();
     private static final Map<String, ItemStack> STACKS = new ConcurrentHashMap<>();
     /** Bukkit 1.8 material names that differ from current item IDs; key "NAME:durability" wins over "NAME". */
@@ -46,7 +50,8 @@ final class Icons {
                 JsonObject o = e.getValue().getAsJsonObject();
                 loaded.put(e.getKey(), new Entry(o.get("m").getAsString(), o.has("d") ? o.get("d").getAsInt() : 0,
                         o.has("c") ? o.get("c").getAsString() : "", o.has("t") ? o.get("t").getAsString() : "",
-                        o.has("i") ? o.get("i").getAsString() : e.getKey(), o.has("p") ? o.get("p").getAsString() : ""));
+                        o.has("i") ? o.get("i").getAsString() : e.getKey(), o.has("p") ? o.get("p").getAsString() : "",
+                        o.has("im") ? Identifier.tryParse(o.get("im").getAsString()) : null));
             }
             table = Map.copyOf(loaded);
         } catch (Exception ignored) { /* Generic icons remain. */ }
@@ -60,12 +65,24 @@ final class Icons {
             Optional<Item> item = key == null ? Optional.empty() : BuiltInRegistries.ITEM.getOptional(key);
             return item.isEmpty() ? null : STACKS.computeIfAbsent(id, k -> new ItemStack(item.get()));
         }
-        if (!table.containsKey(id)) return null;
-        return STACKS.computeIfAbsent(id, Icons::build);
+        Entry e = table.get(id);
+        if (e == null) return null;
+        if (e.model != null && modelLoaded(e.model)) return STACKS.computeIfAbsent(id + "#model", k -> withModel(build(e), e.model));
+        if (e.model != null && e.material.equals("PAPER")) return null;
+        return STACKS.computeIfAbsent(id, k -> build(e));
     }
 
-    private static ItemStack build(String id) {
-        Entry e = table.get(id);
+    /** Whether the current resource packs define this item model (Hypixel's server pack is loaded only on Hypixel). */
+    private static boolean modelLoaded(Identifier model) {
+        try { return !(Minecraft.getInstance().getModelManager().getItemModel(model) instanceof MissingItemModel); }
+        catch (RuntimeException ignored) { return false; }
+    }
+    private static ItemStack withModel(ItemStack stack, Identifier model) {
+        stack.set(DataComponents.ITEM_MODEL, model);
+        return stack;
+    }
+
+    private static ItemStack build(Entry e) {
         String name = LEGACY.getOrDefault(e.material + ":" + e.durability, LEGACY.getOrDefault(e.material, e.material.toLowerCase(Locale.ROOT)));
         Item item = BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(name)).orElse(Items.PAPER);
         ItemStack stack = new ItemStack(item);
