@@ -18,4 +18,28 @@ public enum Stat {
     public final boolean percent;
     Stat(String label) { this(label, false); }
     Stat(String label, boolean percent) { this.label = label; this.percent = percent; }
+
+    /**
+     * The community wiki's theoretical maximum for the whole account (every best item, perk, consumable and conditional
+     * source at once), or null where the wiki gives no total. Not tied to a loadout, unlike Breakdown.attainable.
+     * Read 2026-12-10 from hypixelskyblock.minecraft.wiki, each stat page's "Theoretical maximum" section: Mining Speed
+     * 11,440 flat (45,760 with Mining Speed Boost, which is not part of the stat total), Mining Fortune 3,530.5 (0.27.1),
+     * Gemstone Fortune 589, Ore Fortune 370, Dwarven Metal Fortune 150, Mining Spread 1,964.76 (block-specific sources
+     * included), Pristine 21.35 (0.28), Cold Resistance 210.65 (Glacite Mineshafts with Mayor Jerry), Breaking Power 12.
+     * Gemstone Spread has only a formula (17.6 + 0.5 per 20 Cold Resistance); the other stats have no wiki total.
+     */
+    public Double wikiMax() {
+        return switch (this) {
+            case MINING_SPEED -> 11_440.0;
+            case MINING_FORTUNE -> 3_530.5;
+            case GEMSTONE_FORTUNE -> 589.0;
+            case ORE_FORTUNE -> 370.0;
+            case DWARVEN_METAL_FORTUNE -> 150.0;
+            case MINING_SPREAD -> 1_964.76;
+            case PRISTINE -> 21.35;
+            case COLD_RESISTANCE -> 210.65;
+            case BREAKING_POWER -> 12.0;
+            default -> null;
+        };
+    }
 }

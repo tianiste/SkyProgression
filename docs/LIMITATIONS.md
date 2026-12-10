@@ -65,7 +65,9 @@ is "assumed" is labelled in the interface where it affects a number.
   Mineshafts.
 - **Mixed Mineral and Glossy Mineral armor** is counted per set; whether the two sets combine is unknown.
 - **Attainable maximum** keeps your loadout (one tool, pet, armor set and tree). Gear stat lines have no maximum from a
-  primary source (it depends on reforge, gems, enchantments and recombobulation), so most stats show "unknown, at least X".
+  primary source (it depends on reforge, gems, enchantments and recombobulation), so the loadout's own maximum stays
+  "at least X". Those stats then show the wiki's theoretical account-wide maximum instead (9 of 18 stats; the rest have no
+  wiki total), which assumes every best item and conditional source at once and is not reachable with one loadout.
   Missing HOTM perks, other armor sets, other pets and tools are not added, so it is never a fully maxed account.
 - **Best owned gear** is chosen with a scoring heuristic (relevant Fortune, Pristine, Spread, a little Speed), not an
   optimizer. Armor keeps a full set when its set bonus wins; equipment is chosen slot by slot and can break a set bonus,

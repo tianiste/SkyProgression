@@ -466,6 +466,7 @@ final class WebViews {
         Map<String, Object> row = new LinkedHashMap<>();
         row.put("stat", l.stat.name()); row.put("label", l.stat.label); row.put("percent", l.stat.percent);
         row.put("total", l.total); row.put("attainable", l.attainable); row.put("attainableKnown", l.attainableKnown); row.put("complete", l.complete);
+        row.put("wikiMax", l.stat.wikiMax());
         return row;
     }
     /** What one counted source adds to the total: additive % sources add their share of the flat sum (as the mod shows it). */
