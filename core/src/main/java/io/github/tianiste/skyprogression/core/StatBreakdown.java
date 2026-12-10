@@ -453,6 +453,18 @@ public final class StatBreakdown {
             Matcher each = BRACKET_VALUE.matcher(line);
             while (each.find()) shown.add(Double.parseDouble(each.group(1).replace(",", "")));
         }
+        // Divan's Powder Coating (wiki): +500 Mining Speed on a drill, +10 Mining Fortune on Armor/Pendant of Divan, once per item.
+        // Its lore shows it as a bracket too ("Mining Fortune: +108 [+10]"), outside the stat line total like Polarvoid's.
+        Double coating = number(at(item.extra, "divan_powder_coating"), 0) <= 0 ? null
+                : b.stat == Stat.MINING_SPEED && "DRILL".equals(item.category) ? 500.0
+                : b.stat == Stat.MINING_FORTUNE && GearUpgrades.DIVAN_COATED.contains(item.id) ? 10.0 : null;
+        if (coating != null && shown.remove(coating))
+            b.contributions.add(new Contribution(category, item.name + ": Divan's Powder Coating", b.stat, coating, coating, "",
+                    State.COUNTED, Confidence.KNOWN, "Shown in brackets outside the stat line total; matches the Divan's Powder Coating rule."));
+        else if (coating != null)
+            b.contributions.add(new Contribution(category, item.name + ": Divan's Powder Coating", b.stat, null, coating, "",
+                    State.COUNTED, Confidence.UNKNOWN, "The item is coated but the lore shows no +" + fmt(coating)
+                            + " in brackets, so this bonus could not be confirmed and is not counted."));
         String source = item.name + ": Polarvoid " + books;
         if (expected != null && shown.remove(expected))
             b.contributions.add(new Contribution(category, source, b.stat, expected, b.stat == Stat.MINING_SPEED ? 50.0 : 5.0, "",

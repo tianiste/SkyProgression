@@ -147,7 +147,7 @@ public final class GearUpgrades {
         coating(gear,out);
         return out;
     }
-    private static final Set<String> DIVAN_COATED=Set.of("DIVAN_HELMET","DIVAN_CHESTPLATE","DIVAN_LEGGINGS","DIVAN_BOOTS","DIVAN_PENDANT");
+    static final Set<String> DIVAN_COATED=Set.of("DIVAN_HELMET","DIVAN_CHESTPLATE","DIVAN_LEGGINGS","DIVAN_BOOTS","DIVAN_PENDANT");
     /** Divan's Powder Coating (item lore): +500 Mining Speed on a drill, +10 Mining Fortune on Armor/Pendant of Divan; once per item. */
     private static void coating(Item gear,List<Proposal> out) {
         if(number(at(gear.extra,"divan_powder_coating"),0)>0)return;

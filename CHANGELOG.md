@@ -8,6 +8,11 @@
 - Necklaces, cloaks, belts, gloves, gemstones and other items Hypixel now draws with its own resource pack show their real
   icon instead of a sheet of paper while that pack is loaded, and the slot's generic icon otherwise. Accessories that
   moved to the pack, such as the Haste Ring, keep their head texture without it.
+- Divan's Powder Coating counts: the `[+10]` Mining Fortune on coated Armor of Divan pieces and the Pendant of Divan, and
+  the `[+500]` Mining Speed on a coated drill, were listed as "+N in brackets, source not identified" and left out.
+- Stats whose maximum with your gear is unknown show the wiki's theoretical maximum ("wiki max") instead of "max unknown":
+  Mining Speed, Mining Fortune, Gemstone, Ore and Dwarven Metal Fortune, Mining Spread, Pristine, Cold Resistance and
+  Breaking Power.
 
 ## 0.6.3 - 2026-12-07
 

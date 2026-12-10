@@ -153,8 +153,11 @@ Rules:
   1600 + 210 Efficiency X + 75 + 100 = 1985. So the bracketed `[+N]` is outside the total. It equals
   the Polarvoid Book bonus (+10 Mining Speed per book up to 5, +5 Mining Fortune once), and is
   counted separately only when a bracket matches that rule. A line can carry more than one bracket (live lore, Dec 2026:
-  `Mining Speed: +3,120 [+500] [+50] (+60) (+100)`): the one matching Polarvoid counts, any other is listed as an unknown
-  source and not counted, since what it is has not been identified. Drill engine and upgrade-module
+  `Mining Speed: +3,120 [+500] [+50] (+60) (+100)`): the one matching Polarvoid counts. A bracket matching Divan's Powder
+  Coating on a coated item (`divan_powder_coating`; wiki: +500 Mining Speed on a drill, +10 Mining Fortune on each Armor of
+  Divan piece and the Pendant of Divan, once per item) counts too, at its own maximum; that it sits outside the total, like
+  Polarvoid's, is read from the shared bracket format, not checked against the stat menu. Any other bracket is listed as an
+  unknown source and not counted, since what it is has not been identified. Drill engine and upgrade-module
   paragraphs (e.g. Ruby-Polished Drill Engine +250/+30, Sunny Side omelette +50) are also outside
   the total and count separately. Lore paragraphs with a condition ("while ...") are situational.
   Percentage buffs are summed and applied once to the flat total: total = flat x (1 + sum%/100).
