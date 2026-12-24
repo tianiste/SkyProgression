@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gold rates follow Hypixel patch 0.28: Pure Gold drops 4 per block (was shown at 6), so Gold amounts and coins per hour
+  are a third lower. The session tracker also counts Raw Gold, the drop without a Smelting Talisman.
 - Best owned armor for Mycelium, Red Sand and other block methods is Glossy Mineral instead of Divan: the per-piece
   Mining Spread of Mineral and Glossy Mineral armor was not counted when each slot was scored, so Divan always won on
   Fortune. Armor also keeps a complete set when its full set bonus beats mixing single pieces.

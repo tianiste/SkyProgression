@@ -914,8 +914,13 @@ Fortune 1,767 + Dwarven Metal 5, Spread 300: about 200,700 Tungsten or Umber / h
 - Gold (Mines of Divan): Pure Gold strength 600, instamine above 60 x 600 = 36,000 (wiki Block Strength; the Gold guide's
   36,001). Otherwise 4 ticks above 4,000, so Mining Speed counts only when Mining Speed Boost lifts it above 36,000.
   The guide's ability-loadout swap and the bugged Goblin/Strong Arm Gold bonuses it relies on are not modelled. Base drop
-  5-7 Gold per block (wiki Mines of Divan changelog, 9 Oct 2023: "from 2-4 to 5-7"), shown at the average 6; coins at
-  a `GOLD_INGOT` quote (both figures). Fortune: Mining Fortune + Ore Fortune, as for ores. Open: the same changelog page says (1 Aug
+  **4 Raw Gold per block** before Fortune since patch 0.28 (8 December 2026; wiki
+  <https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8>, "Pure Gold: 5 -> 4 Raw Gold", checked
+  2026-12-24; before: 6, the average of the older 5-7 range of 9 October 2023). Gold Ore and Pure Gold drop Raw Gold, or
+  Gold Ingots with a Smelting Talisman (wiki Raw Gold). Selling: the official items resource lists `RAW_GOLD` and
+  `GOLD_INGOT` both at NPC 3, and the Bazaar lists `GOLD_INGOT` but no Raw Gold product (both checked 2026-12-24). So
+  items are priced as `GOLD_INGOT` in every price mode, assuming a Smelting Talisman; without one, only the NPC figure
+  applies. Fortune: Mining Fortune + Ore Fortune, as for ores. Open: the same changelog page says (1 Aug
   2023) only Redstone and Emerald in the Mines are affected by Mining Fortune; whether that still holds for Pure Gold is
   not confirmed. The Gold guide lists Fortune gear and the Mining Cat Gold page values Fortune, so Fortune is counted.
   Default efficiency 65%. No guide rate (the guide's rates are pending).
@@ -930,11 +935,11 @@ The earlier check assumed Spread 400 and got about 8.5M. The General Mining Stat
 2026-08-25: 1,902 Fortune incl. 450 Block Fortune; Spread 310 general + 600 full Glossy Mineral + 100 Fleet = 1,010; wiki
 Glossy Mineral Armor confirms +600 on ores and blocks) gives **14.2M / hour** at 82.5% with Maniac Miner 3 (13.2M without),
 inside both guide ranges. No rule was changed; the gap was the assumed Spread. The Gold guide (flora, 2026-10-26) has
-not posted rates; its full-Glossy Goblin setup (1,992 Fortune incl. 340 Ore, Spread 1,010) gives about 16-17M Gold / hour
+not posted rates; its full-Glossy Goblin setup (1,992 Fortune incl. 340 Ore, Spread 1,010) gives about 11M Gold / hour
 at 65%, unchecked.
 
 Fixture (Debotes, best owned gear, DR-X655): Gold (Crystal Hollows default context, 65%): Mining Speed 7,250 (4 ticks,
-25,375 during the ability, still 4), Fortune 1,767 + Ore 100, Spread 300: about 5.5M Gold / hour. End Stone and
+25,375 during the ability, still 4), Fortune 1,767 + Ore 100, Spread 300: about 3.7M Gold / hour (base drop 4). End Stone and
 Cobblestone (82.5%): Mining Speed 7,150 instamines, Fortune 1,767 + Block 115, Spread 300: about 4.7M / hour.
 Not validated.
 
@@ -1115,13 +1120,14 @@ through its own ratio, by construction. The Grotto's other gems match the guide'
   Ruby/Amber/Topaz 3 / 240 / 19,200, Jasper 4 / 320 / 25,600, which are x80 per tier), so a gem method's NPC value per Flawless
   = the Rough gem's NPC price x 512,000, labelled so. An item without `npc_sell_price` stays unknown. Values checked
   2026-10-27: Coal 1, Obsidian 7, Tungsten 10, Umber 10, Glacite 12, Gold Ingot 3, End Stone 2, Cobblestone 1, Mycelium 5,
-  Red Sand (`SAND:1`) 5. Fixture at NPC sell: MF Ruby about 21.3M / hour, Red Sand and Mycelium 19.5M, MF Gems 18.5M,
-  Gold 16.6M, End Stone 9.4M; Glacite, Mycelium, Red Sand and Gold Ingot sell higher to an NPC than instant-sell.
+  Red Sand (`SAND:1`) 5. Patch 0.28 changed NPC prices only for items no method mines (Iron Ingot 3, Emerald 6, Lapis
+  Lazuli 0.5, Copper Ingot 0.5); prices are read from the items resource, so none are stored. Fixture at NPC sell: MF Ruby about 21.3M / hour, Red Sand and Mycelium 19.5M, MF Gems 18.5M,
+  Gold 11.1M, End Stone 9.4M; Glacite, Mycelium, Red Sand and Gold Ingot sell higher to an NPC than instant-sell.
 - Priced product: the Flawless gem for gem methods (Rough converted at 512,000 Rough per Flawless, as in the rate model);
   the block product otherwise (`MethodRates.Block.product`). Secondary drops (Coal's Hard Stone, the Grotto's other gems, Shafting's
   corpse loot) add their known coins to the total, which Compare ranks by ("Rates: secondary drops"). Tungsten and Umber use
   the Dwarven Metal guide route's base drop of 3 (a labelled assumption; before 2026-10-28 they were "at least" at 1). Glacite's base drop is
-  assumed 1 (not on the wiki). Gold uses the average base drop 6.
+  assumed 1 (not on the wiki). Gold uses base drop 4 (patch 0.28).
 - Value windows (Mining Cat developer's notes, MININGCAT.md) normalized to one hour: Coal is valued per 30 minutes with two
   lobby hops; the model has no hop time of its own (hops are inside the efficiency), so per hour = 2 x the 30-minute value.
   Obsidian is valued per Mining Speed Boost cycle (cooldown from the tool lore); per hour = 3600 / cooldown cycles, which the
@@ -1279,7 +1285,8 @@ Cube and Enchanted Red Sand Cube = 160 of the Enchanted form; gems Rough -> Flaw
 Display names come from the official items resource (`/v2/resources/skyblock/items`), for example "Enchanted Gold Ingot",
 "Rough Amber Gemstone". MF Gems counts Amber, Sapphire, Jade and Amethyst as its product; MF Ruby / MF Topaz their gem;
 Grotto counts Jasper as the product and the four Breaking Power 7 gems as secondary (as the model's secondary drop). Hard
-Stone is a secondary drop on every Crystal Hollows, Dwarven Mines and Glacite method. Mineshaft corpse loot is not counted.
+Stone is a secondary drop on every Crystal Hollows, Dwarven Mines and Glacite method. Gold also counts Raw Gold (the drop
+without a Smelting Talisman, patch 0.28) as one Gold Ingot each. Mineshaft corpse loot is not counted.
 
 **Sources of gains.**
 - Sack summaries: the chat line `[Sacks] +N items. (Last Ns.)` (also `+N items, -M items.`), sent at most every 30 s. Its

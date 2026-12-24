@@ -36,7 +36,7 @@ summarizes. Rules and sources are in [CALCULATIONS.md](../CALCULATIONS.md), open
 | Glossy Mineral set Spread | +600 on ores and blocks | +150 per piece, ores and blocks | Wiki: 150/300/450/600 by pieces. |
 | Bal pickaxe cooldown | Scatha Farming guide: Bal no longer reduces it | Not counted | Wiki: Chimney perk removed in 0.27 (4 Aug 2026). |
 | Crow pet | Scatha Farming guide: no longer reduces pickaxe cooldown | Not counted | Wiki: Quick Hands changed to weapon abilities in 0.27. The gear progression (2026-06-30) and Commission (2026-07) guides' -15% advice predates it. |
-| Gold base drop, Fortune | Guide lists Fortune gear for Gold | 5-7 per block (wiki), Mining + Ore Fortune | Whether Fortune applies to Pure Gold is still open (wiki changelog). |
+| Gold base drop, Fortune | Guide lists Fortune gear for Gold | 4 per block (patch 0.28), Mining + Ore Fortune | Whether Fortune applies to Pure Gold is still open (wiki changelog). |
 
 ## Where we differ
 

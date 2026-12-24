@@ -46,6 +46,8 @@ public final class SessionTracker {
             case MYCELIUM -> chain(out, true, "MYCEL", "Mycelium", "ENCHANTED_MYCELIUM", "Enchanted Mycelium", "ENCHANTED_MYCELIUM_CUBE", "Enchanted Mycelium Cube");
             case RED_SAND -> chain(out, true, "SAND:1", "Red Sand", "ENCHANTED_RED_SAND", "Enchanted Red Sand", "ENCHANTED_RED_SAND_CUBE", "Enchanted Red Sand Cube");
         }
+        // Without a Smelting Talisman Pure Gold drops Raw Gold (patch 0.28), which smelts 1:1 into the priced ingot.
+        if (m == MiningMethod.GOLD) out.add(new Tracked("RAW_GOLD", "Raw Gold", "GOLD_INGOT", 1, "GOLD_INGOT", 1, true));
         // Hard Stone is mined alongside every Crystal Hollows, Dwarven Mines and Glacite route.
         if (m.defaultZone() != StatContext.Zone.OTHER)
             chain(out, false, "HARD_STONE", "Hard Stone", "ENCHANTED_HARD_STONE", "Enchanted Hard Stone", "CONCENTRATED_STONE", "Concentrated Stone");

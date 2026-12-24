@@ -103,6 +103,9 @@ is "assumed" is labelled in the interface where it affects a number.
   ticks on Jasper is unconfirmed. Maniac Miner's level is read with an assumed lore pattern (no lore observed); only the
   mined block adds a stack; Mana is not limited; its level-3 cap bug and the Blue Cheese bonus over the cap are not
   modelled. Whether Mining Fortune applies to Pure Gold is an open question from a changelog.
+- **Pure Gold drop:** Gold is valued as Gold Ingots, which assumes a Smelting Talisman. Without one the drop is Raw Gold,
+  which has no Bazaar product (NPC 3 coins, the same as an ingot). The session tracker counts Raw Gold as one ingot, so
+  smelting it by hand during a session would count it twice.
 - **Heat and Cold:** Heat costs no mining time (the guides hold about 95 Heat and cool on the spot with a Water Bottle or a
   Yog kill), so Heat Resistance does not change any rate; its real use, holding Heat for the Heated reforge, is not
   modelled because the Heated bonus is not counted. Cold applies in the Glacite Tunnels and Mineshafts, with resets at the
@@ -235,6 +238,13 @@ is "assumed" is labelled in the interface where it affects a number.
   still gets profiles through the API's own key.
 
 ## Website
+
+- **Guide coins** are the guide's items per hour times live Bazaar or NPC prices, before tax, compaction assumed. The
+  items per hour are player-reported or modelled, not measured.
+- **Since patch 0.28** (8 December 2026) Pure ores drop 4, not 5. The hosted relay still models Pure Gold at 6 per block
+  until it is redeployed, so its Gold rates and coins/h are too high; the Dwarven Diamond guide scales its reported figure
+  by 4/5.
+- **Breaking progress carry-over** (11 November 2026) is not in the tick rules or the rate models.
 
 - **HOTM trees:** the community trees are transcribed from pictures that show maxed, unlocked and turned-off perks but not
   levels; several pictures disagree with the guide's token or powder numbers (each tree's note says where). Not published:

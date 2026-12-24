@@ -109,9 +109,10 @@ public final class MethodRates {
                             + "mined during Mining Speed Boost and stray Terracotta (1) make the real average a little lower. A guide route assumption, not measured");
             case SHAFTING -> new Block("Glacite (Packed Ice)", 6000, 60, 0, 1, "GLACITE", "Glacite", 1, "hour", false, "No Glacite guide rate supplied",
                     "Base drop per Packed Ice is not stated on the wiki; shown per 1 base drop. Mineshaft loot and gemstones are not counted");
-            // Wiki Block Strength: Pure Gold 600 (instamine above 36,000); wiki Mines of Divan changelog (Oct 2023): base Gold 5-7.
-            case GOLD -> new Block("Pure Gold", 600, 60, 0, 6, "GOLD_INGOT", "Gold", 1, "hour", false, "No Gold guide rate yet (the guide's rates are pending)",
-                    "Base drop 5-7 Gold per Pure Gold block (wiki Mines of Divan changelog, October 2023), shown at the average 6");
+            // Wiki Block Strength: Pure Gold 600 (instamine above 36,000); wiki changelog 2026/December_8 (patch 0.28): Pure Gold 5 -> 4 Raw Gold.
+            // Raw Gold has no Bazaar product and sells to an NPC like Gold Ingot (3), so the ingot is priced (Smelting Talisman).
+            case GOLD -> new Block("Pure Gold", 600, 60, 0, 4, "GOLD_INGOT", "Gold", 1, "hour", false, "No Gold guide rate yet (the guide's rates are pending)",
+                    "4 Raw Gold per Pure Gold block (patch 0.28, 8 December 2026), valued as Gold Ingots: assumes a Smelting Talisman");
             // Non-ore blocks instamine above 30 x strength (wiki Block Strength): End Stone 30 (901), Cobblestone 20 (601).
             case END_STONE -> new Block("End Stone", 30, 30, 0, 1, "ENDER_STONE", "End Stone", 1, "hour", false, "End Stone guide: 11M-16M / hour");
             case COBBLESTONE -> new Block("Cobblestone", 20, 30, 0, 1, "COBBLESTONE", "Cobblestone", 1, "hour", false, "Cobblestone guide: 13M-16M / hour");
