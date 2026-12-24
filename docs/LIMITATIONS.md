@@ -239,6 +239,9 @@ is "assumed" is labelled in the interface where it affects a number.
 
 ## Website
 
+- **Heart of the Forest** perks are checked only once the relay is redeployed; until then they show as manual. No guide draws a HotF tree.
+- **Foraging log coins** price the collection figure only; drops and pet XP are not included. Fishing guides have no rate figures.
+
 - **Guide coins** are the guide's items per hour times live Bazaar or NPC prices, before tax, compaction assumed. The
   items per hour are player-reported or modelled, not measured.
 - **Since patch 0.28** (8 December 2026) Pure ores drop 4, not 5. The hosted relay still models Pure Gold at 6 per block

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The relay's checklist checks Heart of the Forest perks (`hotf`).
 - Gold rates follow Hypixel patch 0.28: Pure Gold drops 4 per block (was shown at 6), so Gold amounts and coins per hour
   are a third lower. The session tracker also counts Raw Gold, the drop without a Smelting Talisman.
 - Best owned armor for Mycelium, Red Sand and other block methods is Glossy Mineral instead of Divan: the per-piece

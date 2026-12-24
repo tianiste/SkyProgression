@@ -117,6 +117,7 @@ public final class Checklist {
             case "consumable" -> consumable(r, member, stock);
             case "pet" -> pet(r, member);
             case "hotm" -> hotm(r, member);
+            case "hotf" -> hotf(r, member);
             case "powder" -> powder(r, member);
             case "attribute" -> attribute(r, member);
             case "essence" -> essence(r, member);
@@ -407,6 +408,21 @@ public final class Checklist {
             if (level > have) { have = level; where = labels.get(i); }
         }
         return levels(res, have, need, "levels", "Level " + have + " of " + need, List.of(where));
+    }
+
+    /** A Heart of the Forest perk at a level. The trees are skill_tree.nodes.foraging and, from Loadouts, foraging_2 to 5. */
+    private static Result hotf(JsonObject r, JsonObject member) {
+        Result res = new Result();
+        String perk = string(r.get("perk"), "");
+        int need = (int)number(r.get("level"), 0);
+        if (perk.isEmpty() || need <= 0) { res.state = State.MANUAL; res.text = "No perk level to check."; return res; }
+        JsonElement nodes = at(member, "skill_tree", "nodes");
+        int have = -1;
+        if (nodes.isJsonObject()) for (var tree : nodes.getAsJsonObject().entrySet())
+            if (tree.getKey().equals("foraging") || tree.getKey().startsWith("foraging_"))
+                have = Math.max(have, (int)number(at(tree.getValue(), perk), 0));
+        if (have < 0) { res.state = State.UNKNOWN; res.api = "hotf"; res.text = "No HotF tree in the API response."; return res; }
+        return levels(res, have, need, "levels", "Level " + have + " of " + need, null);
     }
 
     private static Result powder(JsonObject r, JsonObject member) {
